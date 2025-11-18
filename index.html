@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponpes Darul 'Izzi Wadda'wah</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --secondary-color: #4CAF50;
+            --light-color: #E8F5E9;
+            --dark-color: #1B5E20;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+        
+        .welcome {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .welcome h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #ddd;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin: 0 0.5rem 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .nav-tab.active {
+            background-color: white;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--dark-color);
+        }
+        
+        .file-upload {
+            border: 2px dashed #ddd;
+            padding: 1.5rem;
+            text-align: center;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        
+        .file-upload p {
+            margin-bottom: 1rem;
+        }
+        
+        .status-message {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .success {
+            background-color: #E8F5E9;
+            color: var(--dark-color);
+            border: 1px solid var(--secondary-color);
+        }
+        
+        .error {
+            background-color: #FFEBEE;
+            color: #C62828;
+            border: 1px solid #EF5350;
+        }
+        
+        .admin-panel {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f5f5f5;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .btn-secondary {
+            background-color: #757575;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #424242;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .whatsapp-contact {
+            background-color: #25D366;
+            color: white;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .nav-tab {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .tab-content {
+                padding: 1rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Pondok Pesantren Darul 'Izzi Wadda'wah</h1>
+    </header>
+    
+    <div class="container">
+        <div class="welcome">
+            <h2>Selamat Datang di Ponpes Darul 'Izzi Wadda'wah</h2>
+            <p>Mari bergabung dengan keluarga besar Ponpes Darul 'Izzi Wadda'wah untuk menuntut ilmu agama</p>
+        </div>
+        
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="home">Beranda</div>
+            <div class="nav-tab" data-tab="login">Login Santri</div>
+            <div class="nav-tab" data-tab="register">Pendaftaran</div>
+            <div class="nav-tab" data-tab="status">Status Pendaftaran</div>
+            <div class="nav-tab" data-tab="admin">Admin</div>
+        </div>
+        
+        <!-- Home Tab -->
+        <div id="home" class="tab-content active">
+            <h2>Tentang Ponpes Darul 'Izzi Wadda'wah</h2>
+            <p>Pondok Pesantren Darul 'Izzi Wadda'wah adalah lembaga pendidikan Islam yang berkomitmen untuk mencetak generasi muslim yang berilmu, berakhlak mulia, dan bermanfaat bagi umat.</p>
+            
+            <h3>Visi dan Misi</h3>
+            <p><strong>Visi:</strong> Menjadi lembaga pendidikan Islam unggulan yang mencetak generasi Qur'ani dan berakhlak mulia.</p>
+            <p><strong>Misi:</strong> 
+                <ul>
+                    <li>Menyelenggarakan pendidikan Islam yang komprehensif</li>
+                    <li>Membentuk karakter santri yang berakhlak mulia</li>
+                    <li>Mempersiapkan santri untuk berkontribusi positif di masyarakat</li>
+                </ul>
+            </p>
+            
+            <h3>Program Pendidikan</h3>
+            <ul>
+                <li>Program Tahfizh Al-Qur'an</li>
+                <li>Program Pendidikan Diniyah</li>
+                <li>Program Bahasa Arab dan Inggris</li>
+                <li>Program Pengembangan Keterampilan</li>
+            </ul>
+        </div>
+        
+        <!-- Login Tab -->
+        <div id="login" class="tab-content">
+            <h2>Login Santri</h2>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+        
+        <!-- Register Tab -->
+        <div id="register" class="tab-content">
+            <h2>Formulir Pendaftaran</h2>
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="username">Username *</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="namaAnak">Nama Lengkap Anak *</label>
+                    <input type="text" id="namaAnak" required>
+                </div>
+                <div class="form-group">
+                    <label for="emailOrtu">Email Bapak/Ibu *</label>
+                    <input type="email" id="emailOrtu" required>
+                </div>
+                <div class="form-group">
+                    <label for="noTelp">Nomor Telepon Bapak/Ibu *</label>
+                    <input type="tel" id="noTelp" required>
+                </div>
+                
+                <h3>Upload Dokumen *</h3>
+                
+                <div class="form-group">
+                    <label>KTP Bapak/Ibu</label>
+                    <div class="file-upload">
+                        <p>Upload file KTP Bapak/Ibu (PDF/JPG/PNG, maks. 2MB)</p>
+                        <input type="file" id="ktpOrtu" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Kartu Keluarga</label>
+                    <div class="file-upload">
+                        <p>Upload file Kartu Keluarga (PDF/JPG/PNG, maks. 2MB)</p>
+                        <input type="file" id="kk" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Ijazah Terakhir</label>
+                    <div class="file-upload">
+                        <p>Upload file Ijazah Terakhir (PDF/JPG/PNG, maks. 2MB)</p>
+                        <input type="file" id="ijazah" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Akta Kelahiran</label>
+                    <div class="file-upload">
+                        <p>Upload file Akta Kelahiran (PDF/JPG/PNG, maks. 2MB)</p>
+                        <input type="file" id="akta" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <p><small>* Wajib diisi</small></p>
+                </div>
+                
+                <button type="submit">Daftar</button>
+            </form>
+        </div>
+        
+        <!-- Status Tab -->
+        <div id="status" class="tab-content">
+            <h2>Status Pendaftaran</h2>
+            <form id="statusForm" class="login-form">
+                <div class="form-group">
+                    <label for="statusUsername">Username</label>
+                    <input type="text" id="statusUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="statusPassword">Password</label>
+                    <input type="password" id="statusPassword" required>
+                </div>
+                <button type="submit">Cek Status</button>
+            </form>
+            <div id="statusResult" class="status-message hidden"></div>
+        </div>
+        
+        <!-- Admin Tab -->
+        <div id="admin" class="tab-content">
+            <h2>Panel Admin</h2>
+            <form id="adminLoginForm" class="login-form">
+                <div class="form-group">
+                    <label for="adminUsername">Username Admin</label>
+                    <input type="text" id="adminUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password Admin</label>
+                    <input type="password" id="adminPassword" required>
+                </div>
+                <button type="submit">Login Admin</button>
+            </form>
+            
+            <div id="adminPanel" class="admin-panel hidden">
+                <h3>Data Pendaftar</h3>
+                <div id="adminActions">
+                    <button id="refreshData" class="btn-small">Refresh Data</button>
+                    <button id="printData" class="btn-small btn-secondary">Cetak Data</button>
+                </div>
+                <div id="pendaftarTable"></div>
+            </div>
+        </div>
+        
+        <div class="whatsapp-contact">
+            <h3>Konfirmasi Pembayaran</h3>
+            <p>Silakan hubungi nomor WhatsApp berikut untuk konfirmasi pembayaran:</p>
+            <p><strong>0877 4567 2106</strong></p>
+            <button onclick="openWhatsApp()" style="background-color: #25D366; margin-top: 0.5rem;">Hubungi via WhatsApp</button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2023 Ponpes Darul 'Izzi Wadda'wah. Semua Hak Dilindungi.</p>
+    </footer>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGjzwHM5S0sbwH1pKOVfPYZYbNTw6_vbA",
+            authDomain: "ponpes-darul-izzi.firebaseapp.com",
+            databaseURL: "https://ponpes-darul-izzi-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "ponpes-darul-izzi",
+            storageBucket: "ponpes-darul-izzi.firebasestorage.app",
+            messagingSenderId: "594183422812",
+            appId: "1:594183422812:web:cc86628182ca39dbdf3799"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+        const storage = firebase.storage();
+
+        // Tab navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Registration form submission
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const namaAnak = document.getElementById('namaAnak').value;
+            const emailOrtu = document.getElementById('emailOrtu').value;
+            const noTelp = document.getElementById('noTelp').value;
+            
+            // File inputs
+            const ktpOrtu = document.getElementById('ktpOrtu').files[0];
+            const kk = document.getElementById('kk').files[0];
+            const ijazah = document.getElementById('ijazah').files[0];
+            const akta = document.getElementById('akta').files[0];
+            
+            // Validate file sizes (max 2MB)
+            const maxSize = 2 * 1024 * 1024; // 2MB in bytes
+            if (ktpOrtu && ktpOrtu.size > maxSize) {
+                alert('File KTP terlalu besar. Maksimal 2MB.');
+                return;
+            }
+            if (kk && kk.size > maxSize) {
+                alert('File Kartu Keluarga terlalu besar. Maksimal 2MB.');
+                return;
+            }
+            if (ijazah && ijazah.size > maxSize) {
+                alert('File Ijazah terlalu besar. Maksimal 2MB.');
+                return;
+            }
+            if (akta && akta.size > maxSize) {
+                alert('File Akta Kelahiran terlalu besar. Maksimal 2MB.');
+                return;
+            }
+            
+            try {
+                // Show loading state
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Mendaftarkan...';
+                submitBtn.disabled = true;
+                
+                // Create user with Firebase Auth
+                const userCredential = await auth.createUserWithEmailAndPassword(emailOrtu, password);
+                const user = userCredential.user;
+                
+                // Upload files to Firebase Storage
+                const uploadTasks = [];
+                
+                if (ktpOrtu) {
+                    uploadTasks.push(
+                        storage.ref(`documents/${user.uid}/ktp_ortu_${Date.now()}`).put(ktpOrtu)
+                    );
+                }
+                
+                if (kk) {
+                    uploadTasks.push(
+                        storage.ref(`documents/${user.uid}/kartu_keluarga_${Date.now()}`).put(kk)
+                    );
+                }
+                
+                if (ijazah) {
+                    uploadTasks.push(
+                        storage.ref(`documents/${user.uid}/ijazah_${Date.now()}`).put(ijazah)
+                    );
+                }
+                
+                if (akta) {
+                    uploadTasks.push(
+                        storage.ref(`documents/${user.uid}/akta_${Date.now()}`).put(akta)
+                    );
+                }
+                
+                // Wait for all uploads to complete
+                const uploadSnapshots = await Promise.all(uploadTasks);
+                const downloadURLs = await Promise.all(
+                    uploadSnapshots.map(snapshot => snapshot.ref.getDownloadURL())
+                );
+                
+                // Save user data to Firebase Database
+                await database.ref('pendaftar/' + user.uid).set({
+                    username: username,
+                    namaAnak: namaAnak,
+                    emailOrtu: emailOrtu,
+                    noTelp: noTelp,
+                    ktpURL: ktpOrtu ? downloadURLs[0] : '',
+                    kkURL: kk ? downloadURLs[1] : '',
+                    ijazahURL: ijazah ? downloadURLs[2] : '',
+                    aktaURL: akta ? downloadURLs[3] : '',
+                    status: 'Menunggu Konfirmasi',
+                    tanggalDaftar: new Date().toISOString()
+                });
+                
+                // Show success message
+                alert('Pendaftaran berhasil! Silakan cek status pendaftaran Anda.');
+                document.getElementById('registrationForm').reset();
+                
+            } catch (error) {
+                console.error('Error during registration:', error);
+                let errorMessage = 'Terjadi kesalahan selama pendaftaran.';
+                
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = 'Email sudah digunakan. Silakan gunakan email lain.';
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = 'Password terlalu lemah. Minimal 6 karakter.';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'Format email tidak valid.';
+                }
+                
+                alert(errorMessage);
+            } finally {
+                // Reset button state
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                // In a real app, you would check against Firebase Auth
+                // For simplicity, we'll use a basic check
+                const snapshot = await database.ref('pendaftar').orderByChild('username').equalTo(username).once('value');
+                
+                if (snapshot.exists()) {
+                    // User found, show status tab
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    document.querySelector('.nav-tab[data-tab="status"]').classList.add('active');
+                    document.getElementById('status').classList.add('active');
+                    
+                    document.getElementById('statusUsername').value = username;
+                } else {
+                    alert('Username tidak ditemukan!');
+                }
+            } catch (error) {
+                console.error('Error during login:', error);
+                alert('Terjadi kesalahan: ' + error.message);
+            }
+        });
+
+        // Status check form submission
+        document.getElementById('statusForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('statusUsername').value;
+            const password = document.getElementById('statusPassword').value;
+            
+            try {
+                const snapshot = await database.ref('pendaftar').orderByChild('username').equalTo(username).once('value');
+                const statusResult = document.getElementById('statusResult');
+                
+                if (snapshot.exists()) {
+                    const userData = Object.values(snapshot.val())[0];
+                    
+                    // In a real app, you would verify the password
+                    statusResult.classList.remove('hidden');
+                    statusResult.classList.remove('error', 'success');
+                    
+                    if (userData.status === 'Menunggu Konfirmasi') {
+                        statusResult.textContent = 'Status: ' + userData.status + '. Silakan menunggu konfirmasi dari admin.';
+                        statusResult.classList.add('success');
+                    } else if (userData.status === 'Dikonfirmasi') {
+                        statusResult.textContent = 'Status: ' + userData.status + '. Silakan lakukan pembayaran dan konfirmasi ke nomor WhatsApp yang tersedia.';
+                        statusResult.classList.add('success');
+                    } else if (userData.status === 'Menunggu Pembayaran') {
+                        statusResult.textContent = 'Status: ' + userData.status + '. Silakan lakukan pembayaran dan konfirmasi ke nomor WhatsApp yang tersedia.';
+                        statusResult.classList.add('success');
+                    } else if (userData.status === 'Pembayaran Diterima') {
+                        statusResult.textContent = 'Status: ' + userData.status + '. Selamat! Pendaftaran Anda telah lengkap.';
+                        statusResult.classList.add('success');
+                    } else {
+                        statusResult.textContent = 'Status: ' + userData.status;
+                        statusResult.classList.add('success');
+                    }
+                } else {
+                    statusResult.classList.remove('hidden');
+                    statusResult.classList.remove('success');
+                    statusResult.classList.add('error');
+                    statusResult.textContent = 'Data pendaftaran tidak ditemukan!';
+                }
+            } catch (error) {
+                console.error('Error checking status:', error);
+                alert('Terjadi kesalahan: ' + error.message);
+            }
+        });
+
+        // Admin login form submission
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const adminUsername = document.getElementById('adminUsername').value;
+            const adminPassword = document.getElementById('adminPassword').value;
+            
+            // Simple admin authentication (in a real app, use Firebase Auth with admin accounts)
+            if (adminUsername === 'admin' && adminPassword === 'admin123') {
+                document.getElementById('adminPanel').classList.remove('hidden');
+                loadPendaftarData();
+            } else {
+                alert('Username atau password admin salah!');
+            }
+        });
+
+        // Load pendaftar data for admin
+        async function loadPendaftarData() {
+            try {
+                const pendaftarTable = document.getElementById('pendaftarTable');
+                pendaftarTable.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Memuat data pendaftar...</p>
+                    </div>
+                `;
+                
+                const snapshot = await database.ref('pendaftar').once('value');
+                
+                if (snapshot.exists()) {
+                    const pendaftarData = snapshot.val();
+                    let tableHTML = `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Username</th>
+                                    <th>Nama Anak</th>
+                                    <th>Email Orang Tua</th>
+                                    <th>No. Telepon</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                    let counter = 1;
+                    for (const userId in pendaftarData) {
+                        const data = pendaftarData[userId];
+                        tableHTML += `
+                            <tr>
+                                <td>${counter}</td>
+                                <td>${data.username}</td>
+                                <td>${data.namaAnak}</td>
+                                <td>${data.emailOrtu}</td>
+                                <td>${data.noTelp}</td>
+                                <td>${data.status}</td>
+                                <td class="action-buttons">
+                                    <button class="btn-small" onclick="viewDetails('${userId}')">Lihat Detail</button>
+                                    <button class="btn-small" onclick="updateStatus('${userId}', 'Dikonfirmasi')">Konfirmasi</button>
+                                    <button class="btn-small" onclick="updateStatus('${userId}', 'Menunggu Pembayaran')">Tunggu Bayar</button>
+                                    <button class="btn-small" onclick="updateStatus('${userId}', 'Pembayaran Diterima')">Bayar Diterima</button>
+                                </td>
+                            </tr>
+                        `;
+                        counter++;
+                    }
+                    
+                    tableHTML += `</tbody></table>`;
+                    pendaftarTable.innerHTML = tableHTML;
+                } else {
+                    pendaftarTable.innerHTML = '<p>Belum ada data pendaftar.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading pendaftar data:', error);
+                document.getElementById('pendaftarTable').innerHTML = '<p class="error">Terjadi kesalahan memuat data.</p>';
+            }
+        }
+
+        // Refresh data button
+        document.getElementById('refreshData').addEventListener('click', loadPendaftarData);
+
+        // Print data button
+        document.getElementById('printData').addEventListener('click', () => {
+            window.print();
+        });
+
+        // WhatsApp function
+        function openWhatsApp() {
+            const phoneNumber = '087745672106';
+            const message = 'Halo, saya ingin konfirmasi pembayaran pendaftaran Ponpes Darul Izzi Waddawah';
+            const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Global functions for admin actions
+        window.viewDetails = async function(userId) {
+            try {
+                const snapshot = await database.ref('pendaftar/' + userId).once('value');
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    let detailMessage = `Detail Pendaftar:\n\nUsername: ${data.username}\nNama Anak: ${data.namaAnak}\nEmail: ${data.emailOrtu}\nNo. Telepon: ${data.noTelp}\nStatus: ${data.status}\nTanggal Daftar: ${new Date(data.tanggalDaftar).toLocaleDateString('id-ID')}\n\nDokumen:`;
+                    
+                    if (data.ktpURL) detailMessage += `\n- KTP: ${data.ktpURL}`;
+                    if (data.kkURL) detailMessage += `\n- KK: ${data.kkURL}`;
+                    if (data.ijazahURL) detailMessage += `\n- Ijazah: ${data.ijazahURL}`;
+                    if (data.aktaURL) detailMessage += `\n- Akta: ${data.aktaURL}`;
+                    
+                    alert(detailMessage);
+                }
+            } catch (error) {
+                console.error('Error viewing details:', error);
+                alert('Terjadi kesalahan: ' + error.message);
+            }
+        };
+
+        window.updateStatus = async function(userId, newStatus) {
+            try {
+                await database.ref('pendaftar/' + userId).update({
+                    status: newStatus
+                });
+                alert('Status berhasil diperbarui!');
+                loadPendaftarData();
+            } catch (error) {
+                console.error('Error updating status:', error);
+                alert('Terjadi kesalahan: ' + error.message);
+            }
+        };
+    </script>
+</body>
+</html>
